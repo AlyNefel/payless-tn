@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL } from "@/lib/site";
 import React, { useState, useEffect } from "react";
 import {
   Mail,
@@ -223,7 +224,7 @@ const PREBUILT_BLOCKS = [
     html: `
 <!-- BLOC BOUTON SUIVI DE RÉSERVATION -->
 <div style="text-align: center; margin: 24px 0;">
-  <a href="https://paylesscarrental.com/bookings/{{bookingReference}}" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.25);">
+  <a href="${SITE_URL}/fr/booking/status?ref={{bookingReference}}" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.25);">
     Consulter & Gérer ma Réservation →
   </a>
 </div>`,

@@ -1,3 +1,4 @@
+import { waLink } from "./waLink";
 import connectDB from "./db";
 import { Booking } from "@/models";
 import { sendEmail } from "./email";
@@ -82,7 +83,7 @@ ${notice.lines[lang].map((l) => `<p style="font-size:14px;color:#334155;margin:0
       emailSent = Boolean(res.success);
     }
     const phone = sanitizeWhatsAppNumber(c?.phone || "");
-    const whatsappUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : null;
+    const whatsappUrl = phone ? waLink(phone, text) : null;
     return { emailSent, whatsappUrl, text };
   } catch (err) {
     console.error("notifyCustomerOfChange:", err);

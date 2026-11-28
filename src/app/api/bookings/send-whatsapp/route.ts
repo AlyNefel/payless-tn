@@ -1,3 +1,5 @@
+import { waLink } from "@/lib/waLink";
+import { SITE_URL } from "@/lib/site";
 import { rateLimit } from "@/lib/rateLimit";
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
@@ -86,11 +88,10 @@ export async function POST(request: NextRequest) {
     });
 
     const targetClean = sanitizeWhatsAppNumber(customerPhone);
-    const siteUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://paylesscarrental.tn";
-    const pdfUrl = `${siteUrl}/api/bookings/pdf?ref=${encodeURIComponent(booking.bookingReference)}&email=${encodeURIComponent(customer.email || "")}`;
-    const directWaUrl = `https://wa.me/${targetClean}?text=${encodeURIComponent(
-      `🚗 Payless Car Rental — Confirmation de Réservation ${bookingReference}\nFacture PDF : ${pdfUrl}`
-    )}`;
+    const pdfUrl = `${SITE_URL}/api/bookings/pdf?ref=${encodeURIComponent(booking.bookingReference)}&email=${encodeURIComponent(customer.email || "")}`;
+    const directWaUrl = waLink(targetClean,
+      `Payless Car Rental — Confirmation de Réservation ${bookingReference}\nFacture PDF : ${pdfUrl}`
+    );
 
     if (result.success) {
       return NextResponse.json({

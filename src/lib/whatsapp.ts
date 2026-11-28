@@ -1,3 +1,5 @@
+import { waLink } from "./waLink";
+import { SITE_URL } from "./site";
 import connectDB from "@/lib/db";
 import AgencySetting from "@/models/AgencySetting";
 
@@ -89,7 +91,7 @@ export async function sendWhatsAppMessage({
     return { success: false, error: "Numéro de téléphone destinataire invalide." };
   }
 
-  const directLinkUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  const directLinkUrl = waLink(cleanPhone, message);
 
   // If no API URL or Token is provided, fallback to direct web link
   if (!config.apiUrl || !config.token || config.provider === "direct_link") {
@@ -231,7 +233,7 @@ export async function sendBookingWhatsAppNotification(booking: any): Promise<{
     maximumFractionDigits: 2,
   });
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "https://payless.tn";
+  const baseUrl = SITE_URL;
   const customerEmail = booking.customerEmail || booking.customerId?.email || "";
   const pdfUrl = `${baseUrl}/api/bookings/pdf?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(customerEmail)}`;
 

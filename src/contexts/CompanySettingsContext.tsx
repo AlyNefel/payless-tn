@@ -52,7 +52,7 @@ export const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
   city: "Ariana 2036, Tunisie",
   postalCode: "2036",
   country: "Tunisie",
-  website: "https://payless.tn",
+  website: "https://payless-tn.vercel.app",
   defaultLanguage: "fr",
   facebook: "",
   instagram: "",

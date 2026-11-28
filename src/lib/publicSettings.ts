@@ -47,7 +47,7 @@ export const DEFAULT_PUBLIC_SETTINGS: Record<string, unknown> = {
   whatsapp: "+216 24 220 277",
   email: "contact@paylesscarrental.tn",
   supportEmail: "contact@paylesscarrental.tn",
-  website: "https://payless.tn",
+  website: "https://payless-tn.vercel.app",
   defaultLanguage: "fr",
   // Empty = hidden in the UI (no more placeholder links to facebook.com etc.)
   facebook: "",
