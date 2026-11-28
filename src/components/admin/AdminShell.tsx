@@ -1,6 +1,7 @@
 "use client";
 
 import { localDay } from "@/lib/localDay";
+import { addDays, minDaysFor } from "@/lib/seasonalPricing";
 import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -257,6 +258,19 @@ function AdminLayoutContent({
       returnDate: localDay(0, rDate),
     };
   });
+  /** Minimum rental days of the chosen model for a rental starting on `pickup` (model + its period). */
+  const quickMinDays = (vehicleId: string, pickup: string, list: any[] = adminVehicles) => {
+    const v = list.find((x) => x._id === vehicleId);
+    return v && pickup ? minDaysFor(v, pickup) : 1;
+  };
+  /** Keeps the return date at least `minimum` days after the pickup (moves it forward only). */
+  const syncQuickReturn = <F extends { vehicleId: string; pickupDate: string; returnDate: string }>(f: F, list: any[] = adminVehicles): F => {
+    if (!f.pickupDate) return f;
+    const earliest = addDays(f.pickupDate, quickMinDays(f.vehicleId, f.pickupDate, list));
+    return !f.returnDate || f.returnDate < earliest ? { ...f, returnDate: earliest } : f;
+  };
+  const quickMin = quickMinDays(quickForm.vehicleId, quickForm.pickupDate);
+  const quickEarliestReturn = quickForm.pickupDate ? addDays(quickForm.pickupDate, quickMin) : undefined;
   const [isSubmittingQuick, setIsSubmittingQuick] = useState(false);
   const [quickResult, setQuickResult] = useState<null | {
     reference: string;
@@ -286,10 +300,7 @@ function AdminLayoutContent({
       .then((res) => {
         if (res.success && Array.isArray(res.vehicles) && res.vehicles.length > 0) {
           setAdminVehicles(res.vehicles);
-          setQuickForm((f) => ({
-            ...f,
-            vehicleId: f.vehicleId || res.vehicles[0]._id,
-          }));
+          setQuickForm((f) => syncQuickReturn({ ...f, vehicleId: f.vehicleId || res.vehicles[0]._id }, res.vehicles));
         }
       })
       .catch(() => {});
@@ -1016,7 +1027,10 @@ function AdminLayoutContent({
                   <select
                     required
                     value={quickForm.vehicleId}
-                    onChange={(e) => setQuickForm({ ...quickForm, vehicleId: e.target.value })}
+                    onChange={(e) => {
+                      setQuickError("");
+                      setQuickForm(syncQuickReturn({ ...quickForm, vehicleId: e.target.value }));
+                    }}
                     className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium"
                   >
                     {adminVehicles.length === 0 ? (
@@ -1091,7 +1105,10 @@ function AdminLayoutContent({
                     type="date"
                     required
                     value={quickForm.pickupDate}
-                    onChange={(e) => setQuickForm({ ...quickForm, pickupDate: e.target.value })}
+                    onChange={(e) => {
+                      setQuickError("");
+                      setQuickForm(syncQuickReturn({ ...quickForm, pickupDate: e.target.value }));
+                    }}
                     className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium"
                   />
                 </div>
@@ -1102,12 +1119,23 @@ function AdminLayoutContent({
                   <input
                     type="date"
                     required
+                    min={quickEarliestReturn}
                     value={quickForm.returnDate}
-                    onChange={(e) => setQuickForm({ ...quickForm, returnDate: e.target.value })}
+                    onChange={(e) => {
+                      setQuickError("");
+                      // A date typed before the model's minimum is moved to the earliest allowed return.
+                      setQuickForm(syncQuickReturn({ ...quickForm, returnDate: e.target.value }));
+                    }}
                     className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium"
                   />
                 </div>
               </div>
+
+              {quickMin > 1 && (
+                <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1">
+                  Durée minimum de ce modèle à ces dates : <strong>{quickMin} jours</strong> — la date de retour est ajustée automatiquement.
+                </p>
+              )}
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
                 <button
