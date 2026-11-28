@@ -1,5 +1,6 @@
 "use client";
 
+import { waLink } from "@/lib/waLink";
 import React, { useEffect, useMemo, useState } from "react";
 import { ChangeVehicleDialog } from "@/components/admin/ChangeVehicleDialog";
 import { usePermissions } from "@/components/admin/ui/usePermissions";
@@ -182,7 +183,7 @@ export function BookingOperationsPanel(props: Props) {
       (props.models.length ? `\nVéhicule : ${props.models.map((m) => m.label).join(" + ")}` : "") +
       `\nRetour prévu le ${new Date(props.returnDate).toLocaleDateString("fr-FR")}${props.returnTime ? ` à ${props.returnTime}` : ""}.` +
       `\nMerci de votre confiance !`;
-    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    return waLink(phone, text);
   }, [props]);
 
   return (

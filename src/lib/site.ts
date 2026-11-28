@@ -1,7 +1,14 @@
 import { routing } from "@/i18n/routing";
 
-/** Canonical production origin. Override with NEXT_PUBLIC_SITE_URL (no trailing slash). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://payless.tn").replace(/\/$/, "");
+/**
+ * Canonical production origin, used for SEO (canonical, sitemap, robots) and for every link sent
+ * to customers (PDF voucher, WhatsApp, emails). Set NEXT_PUBLIC_SITE_URL to the custom domain once
+ * it exists; otherwise Vercel's production domain is used (never a domain that does not resolve).
+ */
+const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelProduction ? `https://${vercelProduction}` : "https://payless-tn.vercel.app")
+).replace(/\/$/, "");
 export const SITE_NAME = "Payless Car Rental Tunisie";
 export const LOCALES = routing.locales;
 export type SiteLocale = (typeof routing.locales)[number];

@@ -1,5 +1,6 @@
 "use client";
 
+import { waLink } from "@/lib/waLink";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -275,8 +276,9 @@ export default function AdminBookingsPage() {
       `📅 *Période* : du ${b.pickupDate} au ${b.returnDate} (${b.rentalDays} jours)\n` +
       `📍 *Prise en charge* : ${b.pickupLocation}\n` +
       `💰 *Total TTC* : ${(b.totalPrice || 0).toLocaleString("fr-FR")} TND\n\n` +
-      `📄 Bon de réservation : ${baseUrl}/api/bookings/pdf?ref=${bookingRef}`;
-    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+      // The customer opens the voucher without a session: the email is the proof of ownership.
+      `📄 Bon de réservation : ${baseUrl}/api/bookings/pdf?ref=${encodeURIComponent(String(bookingRef))}${b.customerEmail ? `&email=${encodeURIComponent(b.customerEmail)}` : ""}`;
+    return waLink(cleanPhone, msg);
   };
 
   /** Unified actions: Voir / Modifier / Voir & modifier, then documents, status and delete. */

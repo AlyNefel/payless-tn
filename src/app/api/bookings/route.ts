@@ -1,3 +1,5 @@
+import { waLink } from "@/lib/waLink";
+import { SITE_URL } from "@/lib/site";
 import { rateLimit } from "@/lib/rateLimit";
 import { getSessionRole } from "@/lib/apiAuth";
 import { NextRequest, NextResponse } from "next/server";
@@ -878,9 +880,8 @@ export async function POST(request: NextRequest) {
     ]).catch((e) => console.error("Async email error:", e));
 
     // 14. FORMAT WHATSAPP BUSINESS NOTIFICATION / LINK
-    const siteUrl = process.env.NEXTAUTH_URL || "https://payless.tn";
-    const pdfUrl = `${siteUrl}/api/bookings/pdf?ref=${bookingReference}&email=${encodeURIComponent(customer.email)}`;
-    const waText = encodeURIComponent(
+    const pdfUrl = `${SITE_URL}/api/bookings/pdf?ref=${bookingReference}&email=${encodeURIComponent(customer.email)}`;
+    const waText = (
       `🚗 *Payless Car Rental Tunisie — Confirmation de Réservation*\n\n` +
       `Bonjour *${customer.firstName} ${customer.lastName}*,\n` +
       `Votre réservation *${bookingReference}* est ✅ *Confirmée Instantanément* !\n\n` +
@@ -892,8 +893,7 @@ export async function POST(request: NextRequest) {
       `📄 *Télécharger votre bon de réservation officiel PDF* :\n${pdfUrl}\n\n` +
       `Notre équipe reste à votre entière disposition 24/7 au 80808080.`
     );
-    const cleanCustPhone = customer.phone.replace(/[^0-9]/g, "");
-    const whatsappUrl = `https://wa.me/${cleanCustPhone}?text=${waText}`;
+    const whatsappUrl = waLink(customer.phone, waText);
 
     // Auto-dispatch WhatsApp confirmation if gateway is connected
     sendBookingWhatsAppNotification({

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { rateLimit } from "@/lib/rateLimit";
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -12,7 +13,7 @@ AGENCY INFORMATION:
 - Address: ${info.address}
 - Phone (WhatsApp): ${info.phone}
 - Email: ${info.email}
-- Website: https://paylesscarrental.tn
+- Website: ${SITE_URL}
 - Hours: 24/7 for airport pickups, office hours vary
 
 CURRENCIES:
